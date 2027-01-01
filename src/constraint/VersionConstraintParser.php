@@ -119,11 +119,22 @@ final readonly class VersionConstraintParser
             return null;
         }
 
+        $minorAsInteger = null;
+        $patchAsInteger = null;
+
+        if ($minor !== null) {
+            $minorAsInteger = $this->toInteger($minor);
+        }
+
+        if ($patch !== null) {
+            $patchAsInteger = $this->toInteger($patch);
+        }
+
         return $this->range(
             $operator,
             $this->toInteger($major),
-            $minor !== null ? $this->toInteger($minor) : null,
-            $patch !== null ? $this->toInteger($patch) : null,
+            $minorAsInteger,
+            $patchAsInteger,
         );
     }
 
@@ -173,7 +184,11 @@ final readonly class VersionConstraintParser
      */
     private function normalizeWildcard(?string $level): ?string
     {
-        return $level === 'x' || $level === 'X' ? '*' : $level;
+        if ($level === 'x' || $level === 'X') {
+            return '*';
+        }
+
+        return $level;
     }
 
     /**
